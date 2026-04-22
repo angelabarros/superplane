@@ -148,14 +148,33 @@ func (c *updateCommand) Execute(ctx core.CommandContext) error {
 
 	if filePath != "" {
 		canvasID, canvas, err = loadCanvasFromFile(filePath)
-		if err != nil {
-			return err
-		}
-
 	} else {
 		canvasID, canvas, err = loadCanvasFromExisting(ctx)
-		if err != nil {
-			return err
+	}
+
+	if err != nil {
+		return err
+	}
+
+	if ctx.Cmd != nil && ctx.Cmd.Flags().Changed("dry-run") {
+		dryRun, _ := ctx.Cmd.Flags().GetBool("dry-run")
+		if dryRun {
+			return ctx.Renderer.RenderText(func(stdout io.Writer) error {
+				fmt.Fprintln(stdout, "Dry Run: Previewing Canvas Update")
+				fmt.Fprintln(stdout, "------------------------------------")
+				fmt.Fprintf(stdout, "Target Canvas ID: %s\n", canvasID)
+				
+				spec := canvas.GetSpec()
+				fmt.Fprintf(stdout, "Nodes: %d | Edges: %d\n", len(spec.GetNodes()), len(spec.GetEdges()))
+				
+				if draftMode {
+					fmt.Fprintln(stdout, "Plan: Update local draft (No publish)")
+				} else {
+					fmt.Fprintln(stdout, "Plan: Update and Auto-publish")
+				}
+				fmt.Fprintln(stdout, "\n[Dry Run] Validation successful. No changes made to server.")
+				return nil
+			})
 		}
 	}
 

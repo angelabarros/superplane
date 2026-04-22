@@ -35,6 +35,7 @@ const (
 var cfgFile string
 var Verbose bool
 var OutputFormat string
+var DryRun bool
 
 var RootCmd = &cobra.Command{
 	Use:   "superplane",
@@ -54,7 +55,8 @@ func init() {
 	RootCmd.PersistentFlags().BoolVarP(&Verbose, "verbose", "v", false, "verbose output")
 	RootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.superplane.yaml)")
 	RootCmd.PersistentFlags().StringVarP(&OutputFormat, "output", "o", "", "output format: text|json|yaml (overrides config output)")
-
+	RootCmd.PersistentFlags().BoolVar(&DryRun, "dry-run", false, "show what would be done without actually making changes")
+	
 	options := defaultBindOptions()
 	RootCmd.AddCommand(canvases.NewCommand(options))
 	RootCmd.AddCommand(executions.NewCommand(options))
